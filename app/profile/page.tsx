@@ -7,8 +7,11 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { supabase } from '@/lib/supabase';
 import { useUserStore } from '@/store/useUserStore';
-import { TrendingUp, BookOpen, MessageSquare, Award, Calendar } from 'lucide-react';
+import { TrendingUp, BookOpen, MessageSquare, Award, Calendar, Sparkles } from 'lucide-react';
 import { formatDate, getLanguageFlag } from '@/lib/utils';
+import { AvatarDisplay } from '@/components/avatar/AvatarSVG';
+import { BASE_AVATARS } from '@/lib/avatars';
+import Link from 'next/link';
 
 export default function ProfilePage() {
   return (
@@ -77,21 +80,56 @@ function ProfileContent() {
       <div className="container mx-auto px-4 py-8 pb-20 md:pb-8">
         {/* Profile Header */}
         <div className="mb-8">
-          <div className="flex items-center gap-4 mb-4">
-            <div className="w-20 h-20 bg-gradient-to-br from-primary-500 to-purple-600 rounded-full flex items-center justify-center text-white text-3xl font-bold">
-              {profile.user_id[0].toUpperCase()}
+          <div className="flex flex-col md:flex-row items-start md:items-center gap-6 mb-4">
+            {/* Avatar section */}
+            <div className="flex items-center gap-4">
+              <AvatarDisplay
+                avatarId={profile.avatar_id || undefined}
+                customizedUrl={profile.avatar_customized_url || undefined}
+                size={96}
+              />
+              <div>
+                <h1 className="text-3xl font-bold text-gray-900">Il Tuo Profilo</h1>
+                <p className="text-gray-600">
+                  Stai imparando {getLanguageFlag(profile.learning_language)}{' '}
+                  <Badge variant="info" className="ml-2">
+                    {profile.level === 'beginner' && 'Principiante'}
+                    {profile.level === 'intermediate' && 'Intermedio'}
+                    {profile.level === 'advanced' && 'Avanzato'}
+                  </Badge>
+                </p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">Il Tuo Profilo</h1>
-              <p className="text-gray-600">
-                Stai imparando {getLanguageFlag(profile.learning_language)}{' '}
-                <Badge variant="info" className="ml-2">
-                  {profile.level === 'beginner' && 'Principiante'}
-                  {profile.level === 'intermediate' && 'Intermedio'}
-                  {profile.level === 'advanced' && 'Avanzato'}
-                </Badge>
-              </p>
-            </div>
+
+            {/* Tutor card */}
+            {profile.avatar_id && (
+              <div className="flex-1 bg-gradient-to-r from-primary-50 to-purple-50 rounded-xl p-4 border border-primary-100">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <AvatarDisplay
+                      avatarId={profile.avatar_id}
+                      customizedUrl={profile.avatar_customized_url || undefined}
+                      size={56}
+                    />
+                    <div>
+                      <p className="text-xs text-gray-500 font-medium">Il tuo tutor AI</p>
+                      <p className="font-bold text-gray-900">
+                        {BASE_AVATARS.find((a) => a.id === profile.avatar_id)?.name || 'Tutor'}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {BASE_AVATARS.find((a) => a.id === profile.avatar_id)?.origin}
+                      </p>
+                    </div>
+                  </div>
+                  <Link href="/avatar">
+                    <button className="flex items-center gap-1 text-sm text-primary-600 hover:text-primary-700 font-medium">
+                      <Sparkles className="w-4 h-4" />
+                      Cambia
+                    </button>
+                  </Link>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 

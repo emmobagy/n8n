@@ -10,6 +10,8 @@ import { supabase } from '@/lib/supabase';
 import { useUserStore } from '@/store/useUserStore';
 import { Send, AlertCircle, CheckCircle, X } from 'lucide-react';
 import type { Message, Conversation } from '@/lib/supabase';
+import { AvatarDisplay } from '@/components/avatar/AvatarSVG';
+import { BASE_AVATARS } from '@/lib/avatars';
 
 export default function ConversationPage() {
   return (
@@ -199,17 +201,33 @@ function ConversationContent() {
       <Navigation />
 
       {/* Header */}
-      <div className="bg-white border-b px-4 py-4">
+      <div className="bg-white border-b px-4 py-3">
         <div className="container mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="text-3xl">{scenario?.icon || '💬'}</span>
+            {/* Avatar tutor nell'header */}
+            <AvatarDisplay
+              avatarId={profile?.avatar_id || 'euro_m'}
+              customizedUrl={profile?.avatar_customized_url || undefined}
+              size={52}
+            />
             <div>
-              <h1 className="text-xl font-semibold">{scenario?.name || 'Conversazione'}</h1>
-              <p className="text-sm text-gray-600">{scenario?.description}</p>
+              <div className="flex items-center gap-2">
+                <h1 className="text-lg font-semibold">
+                  {profile?.avatar_id
+                    ? BASE_AVATARS.find((a) => a.id === profile.avatar_id)?.name || 'Tutor AI'
+                    : 'Tutor AI'}
+                </h1>
+                <span className="text-xl">{scenario?.icon || '💬'}</span>
+              </div>
+              <p className="text-xs text-gray-500">
+                {scenario?.name} •{' '}
+                {(scenario?.description || '').slice(0, 50)}
+                {(scenario?.description || '').length > 50 ? '…' : ''}
+              </p>
             </div>
           </div>
-          <Button variant="outline" onClick={handleEndConversation}>
-            <X className="w-4 h-4 mr-2" />
+          <Button variant="outline" size="sm" onClick={handleEndConversation}>
+            <X className="w-4 h-4 mr-1" />
             Termina
           </Button>
         </div>
@@ -221,15 +239,33 @@ function ConversationContent() {
           {messages.map((message) => (
             <div
               key={message.id}
-              className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+              className={`flex items-end gap-2 ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
             >
+              {/* Avatar tutor accanto al messaggio */}
+              {message.role === 'assistant' && (
+                <AvatarDisplay
+                  avatarId={profile?.avatar_id || 'euro_m'}
+                  customizedUrl={profile?.avatar_customized_url || undefined}
+                  size={36}
+                  className="flex-shrink-0 mb-1"
+                />
+              )}
+
               <div
-                className={`max-w-[80%] ${
+                className={`max-w-[75%] ${
                   message.role === 'user'
                     ? 'bg-primary-600 text-white rounded-tl-2xl rounded-tr-2xl rounded-bl-2xl'
                     : 'bg-white rounded-tl-2xl rounded-tr-2xl rounded-br-2xl shadow-md'
                 }`}
               >
+                {/* Nome tutor sopra il messaggio AI */}
+                {message.role === 'assistant' && (
+                  <div className="px-4 pt-2 pb-0">
+                    <span className="text-xs font-semibold text-primary-600">
+                      {BASE_AVATARS.find((a) => a.id === (profile?.avatar_id || 'euro_m'))?.name || 'Tutor AI'}
+                    </span>
+                  </div>
+                )}
                 <div className="px-4 py-3">
                   <p className={message.role === 'user' ? 'text-white' : 'text-gray-900'}>
                     {message.content}
